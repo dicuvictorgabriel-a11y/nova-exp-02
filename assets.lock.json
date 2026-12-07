@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "note": "Written by nova-assets. Every third-party file the game ships, with its source, licence and hash. `nova-assets check` verifies it.",
+  "files": [
+    {
+      "path": "Assets/Resources/Models/Characters/Humanoid/AnimationLibrary_Unity_Standard.fbx",
+      "sha256": "42f16a4ed61d1e9f5fc7c2526894c5487148ac6ba82b64281ceb7943570f3c37",
+      "bytes": 20623420,
+      "source": "quaternius-universal-animation-library",
+      "member": "Animation Library[Standard]/Unity/AnimationLibrary_Unity_Standard.fbx",
+      "title": "Universal Animation Library [Standard] (March 2025)",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/sites/default/files/universal_animation_librarystandard.zip",
+      "archive_sha256": "18ff1a7215f4852b320203e8aaf02a1578b5c8eef9027fbaedfcedc7b85a3ac2",
+      "imported": "2026-12-07"
+    },
+    {
+      "path": "Assets/Resources/Models/Props/campfire_stones.fbx",
+      "sha256": "e4af071d4e837a344b982d4aabdba651a36ca78354c8f4c1c04dee83a4c0ac18",
+      "bytes": 54276,
+      "source": "kenney-nature-kit",
+      "member": "Models/FBX format/campfire_stones.fbx",
+      "title": "Nature Kit (2.1)",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/sites/default/files/Nature%20Kit%20%282.1%29.zip",
+      "archive_sha256": "fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d",
+      "imported": "2026-12-07"
+    },
+    {
+      "path": "Assets/Resources/Models/Props/log_large.fbx",
+      "sha256": "a696fb90ad6ff71fd55dbd70d2ccc752dfe557f36ea552c9f3610f8c25a6d0a7",
+      "bytes": 25874,
+      "source": "kenney-nature-kit",
+      "member": "Models/FBX format/log_large.fbx",
+      "title": "Nature Kit (2.1)",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/sites/default/files/Nature%20Kit%20%282.1%29.zip",
+      "archive_sha256": "fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d",
+      "imported": "2026-12-07"
+    },
+    {
+      "path": "Assets/Resources/Models/Props/plant_bushLarge.fbx",
+      "sha256": "51860c0a7e4f438c83edc17845ed06ee4e5bde498a952f09db8c4dde889c51e5",
+      "bytes": 23496,
+      "source": "kenney-nature-kit",
+      "member": "Models/FBX format/plant_bushLarge.fbx",
+      "title": "Nature Kit (2.1)",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/sites/default/files/Nature%20Kit%20%282.1%29.zip",
+      "archive_sha256": "fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d",
+      "imported": "2026-12-07"
+    },
+    {
+      "path": "Assets/Resources/Models/Props/rock_largeA.fbx",
+      "sha256": "92d499e82fcb27146ece915cea0ba09427553221124b63bf6193c5ece7dad3e5",
+      "bytes": 25590,
+      "source": "kenney-nature-kit",
+      "member": "Models/FBX format/rock_largeA.fbx",
+      "title": "Nature Kit (2.1)",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/sites/default/files/Nature%20Kit%20%282.1%29.zip",
+      "archive_sha256": "fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d",
+      "imported": "2026-12-07"
+    },
+    {
+      "path": "Assets/Resources/Models/Props/rock_largeC.fbx",
+      "sha256": "fcfdb61e03aae4336bbd4ff021cde4c83403f8dd68646d4ed86f97fb87cca1ae",
+      "bytes": 24019,
+      "source": "kenney-nature-kit",
+      "member": "Models/FBX format/rock_largeC.fbx",
+      "title": "Nature Kit (2.1)",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/sites/default/files/Nature%20Kit%20%282.1%29.zip",
+      "archive_sha256": "fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d",
+      "imported": "2026-12-07"
+    },
+    {
+      "path": "Assets/Resources/Models/Props/tree_default.fbx",
+      "sha256": "687a3f9905b8d832a130f19c62319d8f02d2caf49b74924ed3a87099c93f9566",
+      "bytes": 30945,
+      "source": "kenney-nature-kit",
+      "member": "Models/FBX format/tree_default.fbx",
+      "title": "Nature Kit (2.1)",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/sites/default/files/Nature%20Kit%20%282.1%29.zip",
+      "archive_sha256": "fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d",
+      "imported": "2026-12-07"
+    },
+    {
+      "path": "Assets/Resources/Models/Props/tree_oak.fbx",
+      "sha256": "efa277f3467e6102cce7d35381a4e8256e2346f86c6ce83a0fd02f5586b7c9fe",
+      "bytes": 45836,
+      "source": "kenney-nature-kit",
+      "member": "Models/FBX format/tree_oak.fbx",
+      "title": "Nature Kit (2.1)",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/sites/default/files/Nature%20Kit%20%282.1%29.zip",
+      "archive_sha256": "fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d",
+      "imported": "2026-12-07"
+    },
+    {
+      "path": "Assets/Resources/Models/Props/tree_pineDefaultA.fbx",
+      "sha256": "bcdcfece5ddcfbe8bea634f532e87b436ba0be9fbac3e5867584e108b75bbfaf",
+      "bytes": 51868,
+      "source": "kenney-nature-kit",
+      "member": "Models/FBX format/tree_pineDefaultA.fbx",
+      "title": "Nature Kit (2.1)",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "url": "https://opengameart.org/sites/default/files/Nature%20Kit%20%282.1%29.zip",
+      "archive_sha256": "fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d",
+      "imported": "2026-12-07"
+    }
+  ]
+}

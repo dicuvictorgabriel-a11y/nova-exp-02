@@ -1,0 +1,12 @@
+{
+ "name": "NovaExp02",
+ "identity": "Nova.NovaExp02",
+ "display_name": "NovaExp02",
+ "version": "1.0.0",
+ "engine": "unity6",
+ "description": "NovaExp02 for Xbox (Unity)",
+ "unity": {
+  "scenes": [],
+  "always_include_shaders": []
+ }
+}
