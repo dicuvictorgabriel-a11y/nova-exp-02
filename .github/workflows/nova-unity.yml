@@ -1,0 +1,178 @@
+# NOVA Unity build (Unity 6.3 LTS, 6000.3.10f1). Written by `nova-unity` (docs/UNITY.md in
+# NOVA's repository); `nova-unity check` expects exactly this file, so change pins in NOVA, not here.
+# It runs in this repository's GitHub Actions on GitHub's runners (free minutes; Windows minutes count double). NOVA
+# starts it by pushing the task's changes to nova-ci/web/... (tests + browser build) or nova-ci/xbox/... (also the
+# Xbox package); the owner can also start it from the Actions tab. It needs the repository secrets UNITY_LICENSE,
+# UNITY_EMAIL and UNITY_PASSWORD (the owner's Unity Personal licence; NOVA never accepts a licence for the owner).
+name: nova-unity
+on:
+  push:
+    branches: ["nova-ci/**"]
+  workflow_dispatch:
+    inputs:
+      xbox:
+        description: "Also build the Xbox (UWP) package"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: nova-unity-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+  UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+  UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+jobs:
+  licence:
+    runs-on: ubuntu-24.04
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        run: |
+          if [ -n "$UNITY_LICENSE" ] && [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=NOVA::Unity licence secrets missing (UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD): nothing was built"
+          fi
+  test:
+    needs: licence
+    if: needs.licence.outputs.ready == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Free disk space for the Unity image
+        run: |
+          df -h / | tail -1
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force > /dev/null
+          df -h / | tail -1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          lfs: true
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: Library
+          key: Library-test-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: Library-test-
+      - uses: game-ci/unity-test-runner@fa6ced25861c16ef56187828c43f76d00df43a23 # v4.3.2
+        with:
+          projectPath: .
+          testMode: all
+          artifactsPath: test-results
+          customImage: unityci/editor:ubuntu-6000.3.10f1-linux-il2cpp-3.2.2
+          customParameters: -accept-apiupdate
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: nova-tests
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 14
+  web:
+    needs: [licence, test]
+    if: needs.licence.outputs.ready == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Free disk space for the Unity image
+        run: |
+          df -h / | tail -1
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force > /dev/null
+          df -h / | tail -1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          lfs: true
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: Library
+          key: Library-WebGL-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: Library-WebGL-
+      - uses: game-ci/unity-builder@adaf7cd8f42fd48fbbf2d4f5f67ca30d87f819f1 # v5.0.1
+        with:
+          projectPath: .
+          targetPlatform: WebGL
+          buildName: web
+          buildsPath: build
+          buildMethod: Nova.EditorTools.NovaBuild.BuildWeb
+          versioning: None
+          customImage: unityci/editor:ubuntu-6000.3.10f1-webgl-3.2.2
+          customParameters: -accept-apiupdate -novaBuildNumber ${{ github.run_number }}
+      - name: Flat files for NOVA Live Game
+        run: |
+          set -euo pipefail
+          src="build/WebGL/web"
+          mkdir -p nova-web
+          cp "$src/index.html" "$src/nova-live.js" nova-web/
+          if [ -f "$src/nova-build.json" ]; then cp "$src/nova-build.json" nova-web/; fi
+          cp "$src"/Build/* nova-web/
+          n=$(find nova-web -maxdepth 1 -type f | wc -l)
+          bad=$(find nova-web -maxdepth 1 -type f ! -regex '.*/[A-Za-z0-9][A-Za-z0-9._-]*\.\(html\|js\|wasm\|data\|json\|png\)' | head -5)
+          if [ -d "$src/StreamingAssets" ]; then
+            cp -R "$src/StreamingAssets" nova-web/StreamingAssets
+            bad="$bad$(cd nova-web && find StreamingAssets -mindepth 1 \( -type f -o -type l \) | grep -Ev '^StreamingAssets(/[A-Za-z0-9][A-Za-z0-9._-]{0,120}){1,8}$' | head -5 || true)"
+            bad="$bad$(cd nova-web && find StreamingAssets -type f | grep -Eiv '\.(json|bin|hash|bundle|bytes|txt|png|jpg|ogg|mp3|wav|mp4|webm)$' | head -5 || true)"
+            bad="$bad$(find nova-web -type l | head -1)"
+          fi
+          all=$(find nova-web -type f | wc -l)
+          if [ -n "$bad" ] || [ "$n" -gt 64 ] || [ "$all" -gt 4096 ]; then echo "::error title=NOVA::the browser build has unexpected files: $bad ($n top-level, $all in all)"; exit 1; fi
+          ls -l nova-web; du -sh nova-web
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nova-web
+          path: nova-web
+          retention-days: 14
+  uwp:
+    needs: [licence, test]
+    if: needs.licence.outputs.ready == 'true' && (startsWith(github.ref_name, 'nova-ci/xbox/') || (github.event_name == 'workflow_dispatch' && inputs.xbox))
+    runs-on: windows-2022
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          lfs: true
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: Library
+          key: Library-WSAPlayer-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: Library-WSAPlayer-
+      - uses: game-ci/unity-builder@adaf7cd8f42fd48fbbf2d4f5f67ca30d87f819f1 # v5.0.1
+        with:
+          projectPath: .
+          targetPlatform: WSAPlayer
+          buildName: uwp
+          buildsPath: build
+          buildMethod: Nova.EditorTools.NovaBuild.BuildUWP
+          versioning: None
+          customImage: unityci/editor:windows-6000.3.10f1-universal-windows-platform-3.2.2
+          customParameters: -accept-apiupdate -novaBuildNumber ${{ github.run_number }}
+      - uses: microsoft/setup-msbuild@30375c66a4eea26614e0d39710365f22f8b0af57 # v3.0.0
+      - name: Package with msbuild (unsigned; NOVA signs it with its certificate)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $manifest = Get-ChildItem build/WSAPlayer -Recurse -Filter Package.appxmanifest | Select-Object -First 1
+          if (-not $manifest) { throw "Unity wrote no Package.appxmanifest" }
+          if (-not (Select-String -Path $manifest.FullName -SimpleMatch 'Publisher="CN=NOVA-Xbox-Developer"' -Quiet)) { throw "the package publisher is not CN=NOVA-Xbox-Developer" }
+          $sln = Get-ChildItem build/WSAPlayer -Recurse -Filter *.sln | Select-Object -First 1
+          if (-not $sln) { throw "Unity wrote no Visual Studio solution" }
+          msbuild $sln.FullName -restore -m -p:Configuration=Master -p:Platform=x64 -p:AppxBundle=Never `
+            -p:UapAppxPackageBuildMode=SideloadOnly -p:AppxPackageSigningEnabled=false -p:AppxPackageDir="$PWD\appx\"
+          if ($LASTEXITCODE -ne 0) { throw "msbuild failed ($LASTEXITCODE)" }
+          New-Item -ItemType Directory -Force nova-uwp | Out-Null
+          $pkg = Get-ChildItem appx -Recurse -Include *.appx,*.msix | Where-Object { $_.FullName -notmatch '\\Dependencies\\' } | Select-Object -First 1
+          if (-not $pkg) { throw "msbuild produced no package" }
+          Copy-Item $pkg.FullName nova-uwp/
+          Get-ChildItem appx -Recurse -Include *.appx,*.msix | Where-Object { $_.FullName -match '\\Dependencies\\x64\\' } | ForEach-Object {
+            New-Item -ItemType Directory -Force nova-uwp/dependencies | Out-Null; Copy-Item $_.FullName nova-uwp/dependencies/ }
+          $facts = Get-ChildItem build/WSAPlayer -Recurse -Filter nova-build.json | Select-Object -First 1
+          if ($facts) { Copy-Item $facts.FullName nova-uwp/ }
+          Get-ChildItem nova-uwp -Recurse | Format-Table Name, Length
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nova-uwp
+          path: nova-uwp
+          retention-days: 14
