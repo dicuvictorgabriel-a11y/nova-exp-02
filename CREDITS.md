@@ -6,7 +6,14 @@ Third-party assets (CC0 1.0 unless stated).
 
 | Files | Source | Author | Licence |
 |---|---|---|---|
-| 8 file(s) in `Assets/Resources/Models/Props/` | Nature Kit (2.1) — https://opengameart.org/sites/default/files/Nature%20Kit%20%282.1%29.zip (SHA-256 `fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d`) | Kenney | CC0-1.0 |
+| 1 file(s) in `Assets/Resources/Models/Characters/` | Animated Robot (Oct 2018) — https://opengameart.org/sites/default/files/Animated%20Robot%20-%20Oct%202018.zip (SHA-256 `5128d2cf906835895b931f6c1e764296ba2e01d3a30d809035fc6c1ee8a1c1ee`) | Quaternius | CC0-1.0 |
+| 1 file(s) in `Assets/Resources/Skies/clarens_midday/` | Clarens Midday — https://polyhaven.com/a/clarens_midday | Dimitrios Savva, Jarod Guest | CC0-1.0 |
+| 1 file(s) in `Assets/Resources/Skies/kloppenheim_06_puresky/` | Kloppenheim 06 (Pure Sky) — https://polyhaven.com/a/kloppenheim_06_puresky | Greg Zaal, Jarod Guest | CC0-1.0 |
+| 11 file(s) in `Assets/Resources/Models/Props/` | Nature Kit (2.1) — https://opengameart.org/sites/default/files/Nature%20Kit%20%282.1%29.zip (SHA-256 `fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d`) | Kenney | CC0-1.0 |
+| 5 file(s) in `Assets/Resources/Models/Props/`, `Assets/Resources/Models/Props/Textures/` | Pirate Kit (2.1) — https://opengameart.org/sites/default/files/kenney_pirate-kit_2.1.zip (SHA-256 `667ed2caf92954ddb98f7b7cede831fe99ab75063c26b25e23d32715bee9c943`) | Kenney | CC0-1.0 |
+| 9 file(s) in `Assets/Resources/Audio/` | RPG Audio (50 sounds) — https://opengameart.org/sites/default/files/RPGsounds_Kenney.zip (SHA-256 `3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231`) | Kenney | CC0-1.0 |
+| 1 file(s) in `Assets/Resources/Audio/` | Sci-Fi Sounds 1.0 — https://opengameart.org/sites/default/files/sci-fi_sounds.zip (SHA-256 `119340f351a5098ad814f78719438c0da355a9ce8a4c8a3af6a8d48aa3d49e04`) | Kenney | CC0-1.0 |
+| 2 file(s) in `Assets/Resources/Audio/` | Starter Kit FPS (assets only) — https://github.com/KenneyNL/starter-kit-fps/tree/185fd2326d74a5cf858cffc616f87cf9696f9cc0 (commit `185fd2326d74a5cf858cffc616f87cf9696f9cc0`) | Kenney | CC0-1.0 |
 | 1 file(s) in `Assets/Resources/Models/Characters/Humanoid/` | Universal Animation Library [Standard] (March 2025) — https://opengameart.org/sites/default/files/universal_animation_librarystandard.zip (SHA-256 `18ff1a7215f4852b320203e8aaf02a1578b5c8eef9027fbaedfcedc7b85a3ac2`) | Quaternius | CC0-1.0 |
 
 <!-- nova-assets:end -->

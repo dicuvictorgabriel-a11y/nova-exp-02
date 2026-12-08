@@ -9,7 +9,7 @@ namespace Game.Tests
 {
     /// <summary>The template's promises, proven by play: an animated Humanoid (not a capsule) that walks, sprints, jumps
     /// and lands where it is driven, a camera that follows it, the Xbox controller reaching it, and a valid snapshot.</summary>
-    public class ThirdPersonTests
+    public class ThirdPersonTests : PlayModeTestBase
     {
         static ThirdPersonPlayer Player()
         {
@@ -36,15 +36,7 @@ namespace Game.Tests
             Assert.IsFalse(float.IsNaN(v.x) || float.IsNaN(v.y) || float.IsNaN(v.z), "position is NaN");
         }
 
-        [TearDown]
-        public void GiveControlBack()
-        {
-            var p = Object.FindAnyObjectByType<ThirdPersonPlayer>();
-            if (p != null) p.Release();
-            NovaBot.Remove();
-        }
-
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator TheCharacterIsAnAnimatedHumanoid()
         {
             var player = Player();
@@ -58,7 +50,7 @@ namespace Game.Tests
             Assert.That(height, Is.InRange(1.5f, 2.1f), "the character is not human-sized");
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator PlayerWalksSprintsAndAnimatesWhereItIsDriven()
         {
             var player = Player();
@@ -81,7 +73,7 @@ namespace Game.Tests
             Assert.IsTrue(player.Anim.Current.Contains("Idle"), "standing still plays " + player.Anim.Current);
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator PlayerJumpsAndLands()
         {
             var player = Player();
@@ -96,7 +88,7 @@ namespace Game.Tests
             Assert.AreEqual(ground, player.transform.position.y, 0.15f, "the player landed at another height" + Where(player));
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator TheXboxControllerMovesThePlayerAndTheCameraFollows()
         {
             // Known NOVA kit limit (2026-12-07): in GitHub Actions' batch mode the virtual pad's input never reaches the
@@ -124,7 +116,7 @@ namespace Game.Tests
             Assert.That(d, Is.InRange(1f, 9f), "the camera is not following the player");
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator SnapshotIsValidJson()
         {
             Player();

@@ -6,97 +6,166 @@ using UnityEngine.InputSystem;
 namespace Game
 {
     /// <summary>
-    /// Third-person orbit camera built on Cinemachine 3 (CinemachineCamera + OrbitalFollow + RotationComposer), created
-    /// from code. Right stick (or mouse with the right button held) orbits; the camera keeps out of walls with a sphere
-    /// cast from the target. Yaw/pitch are read from the Cinemachine axes, so tests can set them.
+    /// Modern third-person camera on Cinemachine 3: CinemachineThirdPersonFollow with a shoulder offset, a 2-5 m
+    /// distance, pitch limits, light damping and built-in obstacle avoidance. A standalone orbit pivot is rotated by the
+    /// right stick (or right-mouse drag) and drives the follow rig, so the player can face anywhere while the camera
+    /// orbits freely. Sprinting eases a small FOV kick in and out.
     /// </summary>
-    public sealed class PlayerCamera : MonoBehaviour
+    public class PlayerCamera : MonoBehaviour
     {
-        [NovaTunable("camera", 1.5f, 12f, 0.1f, Label = "Distance")] public float distance = 4.6f;
-        [NovaTunable("camera", 30f, 400f, 5f, Label = "Stick yaw speed")] public float yawSpeed = 170f;
-        [NovaTunable("camera", 20f, 300f, 5f, Label = "Stick pitch speed")] public float pitchSpeed = 110f;
-        [NovaTunable("camera", 0.02f, 1f, 0.01f, Label = "Mouse sensitivity")] public float mouseSensitivity = 0.15f;
-        [NovaTunable("camera", 30f, 90f, 1f, Label = "Field of view")] public float fieldOfView = 55f;
+        [NovaTunable("Camera", 2f, 5f, 0.05f)] public float distance = 3.0f;
+        [NovaTunable("Camera", -1f, 1f, 0.01f)] public float shoulderX = 0.45f;
+        [NovaTunable("Camera", -1f, 1f, 0.01f)] public float shoulderY = 0.15f;
+        [NovaTunable("Camera", -80f, 0f, 0.5f)] public float minPitch = -30f;
+        [NovaTunable("Camera", 0f, 80f, 0.5f)] public float maxPitch = 50f;
+        [NovaTunable("Camera", -30f, 30f, 0.1f)] public float startPitch = 10f;
+        [NovaTunable("Camera", 0.01f, 2f, 0.01f)] public float lookSensitivity = 1f;
+        [NovaTunable("Camera")] public bool invertY = false;
+        [NovaTunable("Camera", 0f, 1f, 0.01f)] public float damping = 0.12f;
+        [NovaTunable("Camera", 30f, 90f, 0.5f)] public float fieldOfView = 55f;
+        [NovaTunable("Camera", 0f, 15f, 0.1f)] public float sprintFovKick = 6f;
+        [NovaTunable("Camera", 0.01f, 1f, 0.01f)] public float fovEase = 0.16f;
+        [NovaTunable("Camera", 0f, 1f, 0.01f)] public float cameraRadius = 0.22f;
 
-        public CinemachineCamera Virtual { get; private set; }
-        public CinemachineOrbitalFollow Orbit { get; private set; }
-        public Camera Output { get; private set; }
+        public CinemachineCamera Virtual;
+        public Camera Output;
 
-        /// <summary>Creates the output camera (with a CinemachineBrain) and the orbit camera following
-        /// <paramref name="focus"/> (a child of the player at chest height).</summary>
+        Transform focus;
+        Transform orbit;
+        CinemachineThirdPersonFollow follow;
+        bool sprinting;
+        float yaw;
+        float pitch;
+
+        public float Yaw
+        {
+            get => yaw;
+            set => yaw = Mathf.Repeat(value + 180f, 360f) - 180f;
+        }
+
+        public float Pitch
+        {
+            get => pitch;
+            set => pitch = Mathf.Clamp(value, minPitch, maxPitch);
+        }
+
         public static PlayerCamera Create(Transform focus)
         {
             var cam = Camera.main;
             if (cam == null)
             {
-                var go = new GameObject("Main Camera") { tag = "MainCamera" };
+                var go = new GameObject("Main Camera");
+                go.tag = "MainCamera";
                 cam = go.AddComponent<Camera>();
-                go.AddComponent<AudioListener>();
             }
+            cam.fieldOfView = 55f;
             cam.nearClipPlane = 0.1f;
-            cam.farClipPlane = 600f;
-            if (cam.GetComponent<CinemachineBrain>() == null) cam.gameObject.AddComponent<CinemachineBrain>();
+            cam.farClipPlane = 220f;
 
-            var rig = new GameObject("Player Camera");
-            var vcam = rig.AddComponent<CinemachineCamera>();
-            vcam.Follow = focus;
-            vcam.LookAt = focus;
-            var orbit = rig.AddComponent<CinemachineOrbitalFollow>();
-            orbit.OrbitStyle = CinemachineOrbitalFollow.OrbitStyles.Sphere;
-            orbit.VerticalAxis.Range = new Vector2(-25f, 65f);
-            orbit.VerticalAxis.Value = 12f;
-            rig.AddComponent<CinemachineRotationComposer>();
-            var pc = rig.AddComponent<PlayerCamera>();
+            var orbit = new GameObject("Camera Orbit").transform;
+            orbit.position = focus != null ? focus.position : Vector3.up * 1.5f;
+
+            var rigGo = new GameObject("Third Person Camera");
+            var vcam = rigGo.AddComponent<CinemachineCamera>();
+            vcam.Priority = 20;
+            vcam.Follow = orbit;
+            vcam.Lens.FieldOfView = 55f;
+            vcam.Lens.NearClipPlane = 0.1f;
+            vcam.Lens.FarClipPlane = 220f;
+
+            var follow = rigGo.AddComponent<CinemachineThirdPersonFollow>();
+            follow.ShoulderOffset = new Vector3(0.45f, 0.15f, 0f);
+            follow.VerticalArmLength = 0.15f;
+            follow.CameraSide = 1f;
+            follow.CameraDistance = 3.0f;
+            follow.Damping = new Vector3(0.12f, 0.12f, 0.18f);
+            follow.AvoidObstacles.Enabled = true;
+            follow.AvoidObstacles.CollisionFilter = ~(1 << 2);
+            follow.AvoidObstacles.IgnoreTag = "Player";
+            follow.AvoidObstacles.CameraRadius = 0.22f;
+            follow.AvoidObstacles.DampingIntoCollision = 0.02f;
+            follow.AvoidObstacles.DampingFromCollision = 0.25f;
+
+            rigGo.AddComponent<CinemachineImpulseListener>();
+            var brain = cam.GetComponent<CinemachineBrain>();
+            if (brain == null) brain = cam.gameObject.AddComponent<CinemachineBrain>();
+            brain.UpdateMethod = CinemachineBrain.UpdateMethods.SmartUpdate;
+
+            var pc = rigGo.AddComponent<PlayerCamera>();
             pc.Virtual = vcam;
-            pc.Orbit = orbit;
             pc.Output = cam;
+            pc.focus = focus;
+            pc.orbit = orbit;
+            pc.follow = follow;
+            pc.pitch = pc.startPitch;
             pc.Apply();
             return pc;
         }
 
-        public float Yaw
+        public void SetSprinting(bool value) => sprinting = value;
+
+        public void ResetTuning()
         {
-            get => Orbit.HorizontalAxis.Value;
-            set => Orbit.HorizontalAxis.Value = Mathf.Repeat(value + 180f, 360f) - 180f;
+            distance = 3.0f;
+            shoulderX = 0.45f;
+            shoulderY = 0.15f;
+            minPitch = -30f;
+            maxPitch = 50f;
+            startPitch = 10f;
+            lookSensitivity = 1f;
+            invertY = false;
+            damping = 0.12f;
+            fieldOfView = 55f;
+            sprintFovKick = 6f;
+            fovEase = 0.16f;
+            cameraRadius = 0.22f;
+            yaw = 0f;
+            pitch = startPitch;
         }
 
-        public float Pitch
+        void LateUpdate()
         {
-            get => Orbit.VerticalAxis.Value;
-            set => Orbit.VerticalAxis.Value = Mathf.Clamp(value, Orbit.VerticalAxis.Range.x, Orbit.VerticalAxis.Range.y);
+            ReadLook();
+            if (focus != null) orbit.position = focus.position;
+            orbit.rotation = Quaternion.Euler(pitch, yaw, 0f);
+            transform.rotation = orbit.rotation;
+            Apply();
+        }
+
+        void ReadLook()
+        {
+            float dt = Time.unscaledDeltaTime;
+            Vector2 look = Vector2.zero;
+            var pad = Gamepad.current;
+            if (pad != null)
+            {
+                var stick = pad.rightStick.ReadValue();
+                look += new Vector2(stick.x * 190f, stick.y * (invertY ? -110f : 110f)) * lookSensitivity * dt;
+            }
+            var mouse = Mouse.current;
+            if (mouse != null && mouse.rightButton.isPressed)
+                look += new Vector2(mouse.delta.ReadValue().x * 0.12f, mouse.delta.ReadValue().y * (invertY ? 0.12f : -0.12f)) * lookSensitivity;
+            Yaw += look.x;
+            Pitch -= look.y;
         }
 
         void Apply()
         {
-            Virtual.Lens.FieldOfView = fieldOfView;
-            Orbit.Radius = AvoidWalls(distance);
-        }
-
-        float AvoidWalls(float wanted)
-        {
-            var focus = Virtual.Follow;
-            if (focus == null) return wanted;
-            var dir = Quaternion.Euler(Pitch, Yaw, 0f) * Vector3.back;
-            var mask = ~(1 << 2);                                   // everything but Ignore Raycast
-            foreach (var hit in Physics.SphereCastAll(focus.position, 0.25f, dir, wanted, mask, QueryTriggerInteraction.Ignore))
+            if (follow != null)
             {
-                if (hit.collider.GetComponentInParent<ThirdPersonPlayer>() != null) continue;
-                wanted = Mathf.Min(wanted, Mathf.Max(0.8f, hit.distance));
+                follow.ShoulderOffset = new Vector3(shoulderX, shoulderY, 0f);
+                follow.CameraDistance = Mathf.Clamp(distance, 2f, 5f);
+                follow.Damping = new Vector3(damping, damping, damping * 1.4f);
+                follow.AvoidObstacles.CameraRadius = cameraRadius;
             }
-            return wanted;
-        }
-
-        void Update()
-        {
-            if (Orbit == null) return;
-            Vector2 look = Vector2.zero;
-            var pad = Gamepad.current;
-            if (pad != null) look += pad.rightStick.ReadValue() * new Vector2(yawSpeed, pitchSpeed) * Time.deltaTime;
-            var mouse = Mouse.current;
-            if (mouse != null && mouse.rightButton.isPressed) look += mouse.delta.ReadValue() * mouseSensitivity;
-            Yaw += look.x;
-            Pitch -= look.y;
-            Apply();
+            if (Virtual != null)
+            {
+                float target = fieldOfView + (sprinting ? sprintFovKick : 0f);
+                float current = Virtual.Lens.FieldOfView;
+                float next = Mathf.Lerp(current, target, 1f - Mathf.Exp(-Time.deltaTime / Mathf.Max(0.01f, fovEase)));
+                Virtual.Lens.FieldOfView = next;
+                if (Output != null) Output.fieldOfView = next;
+            }
         }
     }
 }
