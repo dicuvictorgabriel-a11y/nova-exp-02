@@ -61,6 +61,10 @@ namespace Game
             cam.fieldOfView = 55f;
             cam.nearClipPlane = 0.1f;
             cam.farClipPlane = 220f;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            cam.allowHDR = false;
+            cam.allowMSAA = false;
+#endif
 
             var orbit = new GameObject("Camera Orbit").transform;
             orbit.position = focus != null ? focus.position : Vector3.up * 1.5f;

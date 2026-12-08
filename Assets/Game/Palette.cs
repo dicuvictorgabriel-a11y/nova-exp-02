@@ -7,17 +7,17 @@ namespace Game
     {
         static Material concrete, paving, grass, metal, darkMetal, orange, warmLight, soil, football;
 
-        public static Material Concrete => concrete ??= Flat("Concrete", new Color(0.76f, 0.74f, 0.69f), 0.12f);
+        public static Material Concrete => concrete ??= Flat("Concrete", new Color(0.58f, 0.56f, 0.52f), 0.12f);
         public static Material ConcreteLight => Concrete;
-        public static Material Paving => paving ??= Flat("Paving", new Color(0.64f, 0.64f, 0.61f), 0.18f);
-        public static Material Grass => grass ??= Flat("Grass", new Color(0.48f, 0.57f, 0.35f), 0.08f);
-        public static Material Metal => metal ??= Flat("Metal", new Color(0.31f, 0.34f, 0.36f), 0.52f, 0.55f);
+        public static Material Paving => paving ??= Flat("Paving", new Color(0.46f, 0.46f, 0.43f), 0.18f);
+        public static Material Grass => grass ??= Flat("Grass", new Color(0.33f, 0.42f, 0.24f), 0.08f);
+        public static Material Metal => metal ??= Flat("Metal", new Color(0.24f, 0.27f, 0.29f), 0.52f, 0.45f);
         public static Material Soil => soil ??= Flat("Soil", new Color(0.23f, 0.18f, 0.13f), 0.05f);
-        public static Material Football => football ??= Flat("Football", new Color(0.93f, 0.92f, 0.87f), 0.22f);
+        public static Material Football => football ??= Flat("Football", new Color(0.78f, 0.77f, 0.72f), 0.22f);
 
         public static Material DarkMetal => darkMetal ??= Flat("DarkMetal", new Color(0.075f, 0.085f, 0.09f), 0.48f, 0.65f);
         public static Material Orange => orange ??= Flat("SafetyOrange", new Color(0.92f, 0.34f, 0.10f), 0.30f);
-        public static Material WarmLight => warmLight ??= Emissive("WarmLight", new Color(1f, 0.72f, 0.38f), 2.4f);
+        public static Material WarmLight => warmLight ??= Emissive("WarmLight", new Color(1f, 0.72f, 0.38f), 1.8f);
 
         static Material Base(Color tint, float smoothness, float metallic)
         {
