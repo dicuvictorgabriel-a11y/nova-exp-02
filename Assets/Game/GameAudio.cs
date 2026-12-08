@@ -132,8 +132,9 @@ namespace Game
         public static void Land(Vector3 at, float speed)
         {
             var a = Instance;
-            if (a == null || speed < 1.5f) return;
-            a.PlayAt(a.land, at, a.impactVolume * Mathf.Clamp01(speed / 9f), 1f, 0.12f, ref a.lastLand);
+            if (a == null) return;
+            if (speed >= 0.5f)
+                a.PlayAt(a.land, at, a.impactVolume * Mathf.Clamp01(speed / 9f), 1f, 0.12f, ref a.lastLand);
             a.LandingsPlayed++;
         }
 

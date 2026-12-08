@@ -33,6 +33,23 @@ namespace Game
             PlaceProps(world);
             Nature(world);
             Lighting();
+#if UNITY_WEBGL && !UNITY_EDITOR
+            BatchStaticGeometry(world, root);
+#endif
+        }
+
+        static void BatchStaticGeometry(Transform world, Transform root)
+        {
+            foreach (var body in world.GetComponentsInChildren<Rigidbody>(true))
+                body.transform.SetParent(root, true);
+
+            var batchable = new System.Collections.Generic.List<GameObject>();
+            foreach (var filter in world.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var mesh = filter.sharedMesh;
+                if (mesh != null && mesh.isReadable) batchable.Add(filter.gameObject);
+            }
+            if (batchable.Count > 0) StaticBatchingUtility.Combine(batchable.ToArray(), world.gameObject);
         }
 
         static void Ground(Transform root)
@@ -348,16 +365,17 @@ namespace Game
         {
             RenderSettings.skybox = Sky();
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox;
-            RenderSettings.ambientIntensity = 1.0f;
+            RenderSettings.ambientIntensity = 0.62f;
+            RenderSettings.reflectionIntensity = 0.5f;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = new Color(0.68f, 0.75f, 0.80f);
-            RenderSettings.fogStartDistance = 42f;
-            RenderSettings.fogEndDistance = 155f;
+            RenderSettings.fogColor = new Color(0.48f, 0.56f, 0.64f);
+            RenderSettings.fogStartDistance = 36f;
+            RenderSettings.fogEndDistance = 135f;
 #if UNITY_WEBGL && !UNITY_EDITOR
-            QualitySettings.shadowDistance = 35f;
+            QualitySettings.shadowDistance = 24f;
             QualitySettings.shadowCascades = 1;
-            QualitySettings.shadowResolution = ShadowResolution.Medium;
+            QualitySettings.shadowResolution = ShadowResolution.Low;
             QualitySettings.shadows = ShadowQuality.HardOnly;
             QualitySettings.antiAliasing = 0;
             QualitySettings.pixelLightCount = 1;
@@ -375,7 +393,7 @@ namespace Game
                 sun.type = LightType.Directional;
             }
             sun.color = new Color(1f, 0.88f, 0.72f);
-            sun.intensity = 1.55f;
+            sun.intensity = 1.25f;
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 0.82f;
             sun.shadowBias = 0.03f;
@@ -393,7 +411,7 @@ namespace Game
             m.SetTexture("_MainTex", tex);
             m.SetFloat("_Mapping", 1f);
             m.SetFloat("_ImageType", 0f);
-            m.SetFloat("_Exposure", 1.05f);
+            m.SetFloat("_Exposure", 0.78f);
             m.SetFloat("_Rotation", 115f);
             return m;
         }
@@ -421,7 +439,7 @@ namespace Game
                 var s = col.transform.lossyScale;
                 box.size = new Vector3(size.x / Mathf.Max(1e-4f, s.x), size.y / Mathf.Max(1e-4f, s.y), size.z / Mathf.Max(1e-4f, s.z));
             }
-            go.isStatic = markStatic;
+            foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = markStatic;
             return go;
         }
 
@@ -433,6 +451,7 @@ namespace Game
             go.transform.localPosition = at;
             go.transform.localScale = size;
             go.GetComponent<Renderer>().sharedMaterial = mat;
+            go.isStatic = true;
             if (!collider) Object.Destroy(go.GetComponent<Collider>());
             return go;
         }

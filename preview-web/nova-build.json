@@ -1,0 +1,19 @@
+{
+ "tool": "NovaBuild",
+ "engine": "unity6",
+ "unity": "6000.3.10f1",
+ "target": "WebGL",
+ "ok": true,
+ "result": "Succeeded",
+ "name": "NovaExp02",
+ "identity": "Nova.NovaExp02",
+ "version": "1.0.0.14",
+ "publisher": "CN=NOVA-Xbox-Developer",
+ "commit": "3cb3b5f0011a730a88934c1960fd6e83ee3b28cf",
+ "scenes": ["Assets/Scenes/Main.unity"],
+ "errors": 0,
+ "warnings": 0,
+ "bytes": 51523261,
+ "seconds": 201,
+ "messages": []
+}

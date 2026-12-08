@@ -86,7 +86,7 @@ namespace Game
         float rumbleUntil;
         float rollEnd, rollCooldownEnd, rollStart;
         Vector3 rollDirection;
-        float currentLean, currentDip, leanTarget, leanHoldUntil;
+        float currentLean, currentDip, leanTarget, leanHoldUntil, dipHoldUntil;
         float stepAccumulator;
         Vector3 animRestPosition;
         Quaternion animRestRotation = Quaternion.identity;
@@ -184,12 +184,15 @@ namespace Game
             if (Grounded && !wasGrounded)
             {
                 LastLandingSpeed = Mathf.Max(0f, -velocity.y);
-                if (air > landingMinAirTime)
-                {
-                    currentDip = landingDip * Mathf.Clamp01(LastLandingSpeed / 8f);
+                if (LastLandingSpeed > 0.5f || air > 0.05f)
                     GameAudio.Land(transform.position, LastLandingSpeed);
-                    if (LastLandingSpeed > 2f) NovaMetrics.Count("player.land");
+                if (LastLandingSpeed > 1.5f)
+                {
+                    float airFactor = Mathf.Clamp01(air / Mathf.Max(0.01f, landingMinAirTime));
+                    currentDip = landingDip * Mathf.Clamp01(LastLandingSpeed / 8f) * Mathf.Max(0.35f, airFactor);
+                    dipHoldUntil = Time.time + 0.12f;
                 }
+                if (LastLandingSpeed > 2f) NovaMetrics.Count("player.land");
             }
             if (Grounded && velocity.y < 0f) velocity.y = -2f;
             if (Time.time - lastJumpPress <= jumpBuffer && Time.time - lastGrounded <= coyoteTime)
@@ -221,6 +224,9 @@ namespace Game
             if (rumbleUntil > 0f && Time.unscaledTime >= rumbleUntil) StopRumble();
 
             Animate(air);
+            if (Time.time >= dipHoldUntil)
+                currentDip = Mathf.Lerp(currentDip, 0f, 1f - Mathf.Exp(-landingRecovery * Time.deltaTime));
+            wasGrounded = Grounded;
             if (transform.position.y < -20f) Respawn();
         }
 
@@ -400,7 +406,6 @@ namespace Game
 
         void ApplyPose()
         {
-            currentDip = Mathf.Lerp(currentDip, 0f, 1f - Mathf.Exp(-landingRecovery * Time.deltaTime));
             if (Anim == null || Anim.transform == transform) return;
             Anim.transform.localPosition = animRestPosition + Vector3.down * currentDip;
             Anim.transform.localRotation = animRestRotation * Quaternion.Euler(0f, 0f, currentLean);
@@ -486,7 +491,7 @@ namespace Game
             jumpHeld = apiJumpHeld = false;
             rollEnd = rollCooldownEnd = 0f;
             currentLean = currentDip = leanTarget = 0f;
-            leanHoldUntil = 0f;
+            leanHoldUntil = dipHoldUntil = 0f;
             stepAccumulator = 0f;
             Jumps = 0;
             Punches = 0;
