@@ -10,7 +10,7 @@ namespace Game.Tests
 {
     /// <summary>NOVA Game Studio in a real player loop (docs/GAME-STUDIO.md): the same commands the Game Studio page
     /// sends through the browser bridge, on the starter game.</summary>
-    public class StudioTests
+    public class StudioTests : PlayModeTestBase
     {
         static List<object> A(params object[] a) => new List<object>(a);
 
@@ -21,13 +21,7 @@ namespace Game.Tests
             return NovaIds.IdOf(p.gameObject);
         }
 
-        [TearDown]
-        public void Off()
-        {
-            NovaStudioTools.Shutdown();
-        }
-
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator HierarchyInspectAndValidatedEdits()
         {
             string id = PlayerId();
@@ -46,12 +40,15 @@ namespace Game.Tests
             var t = new Dictionary<string, object> { ["p"] = A(2.0, 3.0, 4.0) };
             NovaStudioBridge.Handle("transform", A(id, t));
             yield return null;
-            // The player is a CharacterController under gravity: it may fall a little in the frame after the move.
+            // The player is a CharacterController under gravity: it may fall in the frame after the move, so check
+            // the edited horizontal position and that the vertical move stayed sane instead of demanding no fall.
             var moved = NovaIds.Resolve(id).transform.localPosition;
-            Assert.Less(Vector3.Distance(new Vector3(2, 3, 4), moved), 0.25f, "the object moved to " + moved);
+            Assert.AreEqual(2f, moved.x, 0.02f, "the object moved to " + moved);
+            Assert.AreEqual(4f, moved.z, 0.02f, "the object moved to " + moved);
+            Assert.That(moved.y, Is.InRange(2f, 3.01f), "the object moved to " + moved);
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator DuplicateDeleteRestoreDestroy()
         {
             string id = PlayerId();
@@ -70,7 +67,7 @@ namespace Game.Tests
             Assert.IsNull(NovaIds.Resolve("studio:900"));
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator EditModePausesSelectsAndRestores()
         {
             string id = PlayerId();
@@ -90,7 +87,7 @@ namespace Game.Tests
             Assert.IsNull(NovaStudioTools.Current);
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator SavedStateIsAppliedAndUnknownIdsReported()
         {
             string id = PlayerId();

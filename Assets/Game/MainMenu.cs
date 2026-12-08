@@ -207,8 +207,9 @@ namespace Game
                     "Right stick / mouse   look",
                     "A / Space   jump",
                     "X / F / left mouse   punch",
+                    "B / Ctrl / C   roll",
                     "LB or stick click / Shift   sprint",
-                    "B / Esc   back to the menu"
+                    "Esc   back to the menu"
                 };
                 for (int i = 0; i < rows.Length; i++)
                     GUI.Label(new Rect(panel.x + 50f * scale, panel.y + (125f + i * 38f) * scale,

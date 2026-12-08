@@ -7,6 +7,6 @@
  "description": "NovaExp02 for Xbox (Unity)",
  "unity": {
   "scenes": [],
-  "always_include_shaders": []
+  "always_include_shaders": ["Skybox/Panoramic", "Standard"]
  }
 }

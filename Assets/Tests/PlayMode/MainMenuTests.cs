@@ -9,7 +9,7 @@ namespace Game.Tests
 {
     /// <summary>C2: the main menu is usable with the Xbox pad alone - one item starts selected, the D-pad moves the
     /// highlight, A activates and B goes back; A on "Start Game" releases the template player.</summary>
-    public class MainMenuTests
+    public class MainMenuTests : PlayModeTestBase
     {
         static ThirdPersonPlayer Player()
         {
@@ -17,15 +17,7 @@ namespace Game.Tests
             return p != null ? p : GameBoot.Build();
         }
 
-        [TearDown]
-        public void CleanUp()
-        {
-            if (MainMenu.Instance != null) Object.Destroy(MainMenu.Instance.gameObject);
-            var player = Object.FindAnyObjectByType<ThirdPersonPlayer>();
-            if (player != null) player.enabled = true;
-        }
-
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator ControllerMenuStartsTheGame()
         {
             if (Application.isBatchMode) Assert.Ignore("virtual controller input is not delivered in batch-mode CI yet");
@@ -60,7 +52,7 @@ namespace Game.Tests
         }
 
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator MenuMethodsDriveTheSameFlowWithoutABot()
         {
             var player = Player();
